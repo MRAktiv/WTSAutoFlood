@@ -87,6 +87,7 @@ local defaults = {
         hide_tooltips = false, -- Default hide tooltips
         locale = "ruRU", -- Default language
         presets = {}, -- Saved advert texts, { name = , text = }
+        current_preset = nil, -- Name of the selected preset
     },
 }
 
@@ -334,6 +335,8 @@ function addonTable:SavePreset(name, text)
         return false
     end
 
+    aceAddon.db.profile.current_preset = name
+
     local presets = self:GetPresets()
     for i = 1, #presets do
         if presets[i].name == name then
@@ -352,6 +355,9 @@ function addonTable:DeletePreset(name)
     for i = #presets, 1, -1 do
         if presets[i].name == name then
             table.remove(presets, i)
+            if aceAddon.db.profile.current_preset == name then
+                aceAddon.db.profile.current_preset = nil
+            end
             return true
         end
     end
@@ -378,6 +384,7 @@ function addonTable:ApplyPreset(name)
         return false
     end
 
+    aceAddon.db.profile.current_preset = name
     aceAddon.db.profile.trade_text = text
     if editBox then
         editBox:SetText(text)

@@ -1,6 +1,6 @@
 ## Interface: 16001, 20506
 ## Title: WTS AutoFlood
-## Version: 3.1.1
+## Version: 3.1.2
 ## Author: MRAktiv
 ## X-Credits: Fork of TradeAnnouncer by Kalivos
 ## X-License: GPL-3.0

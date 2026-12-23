@@ -359,12 +359,12 @@ function addonTable:CreatePresetBar(parentFrame)
                 UIDropDownMenu_SetText(dropDown, self.value)
                 CloseDropDownMenus()
             end
-            info.checked = false
+            info.checked = presets[i].name == aceAddon.db.profile.current_preset
             UIDropDownMenu_AddButton(info, level)
         end
     end)
 
-    UIDropDownMenu_SetText(dropDown, L["PRESET_EMPTY"])
+    UIDropDownMenu_SetText(dropDown, aceAddon.db.profile.current_preset or L["PRESET_EMPTY"])
 
     saveButton:SetScript("OnClick", function()
         addonTable:PromptSavePreset()
@@ -400,7 +400,27 @@ function addonTable:CreatePresetBar(parentFrame)
     return frame
 end
 
---- Asks for a preset name, then stores the current text under it
+--- @param popup Frame
+--- @return EditBox editBox
+local function GetPopupEditBox(popup)
+    return popup.editBox or _G[popup:GetName() .. "EditBox"]
+end
+
+--- Stores the current text under the name typed in the popup
+--- @param popup Frame
+local function SaveFromPopup(popup)
+    local name = GetPopupEditBox(popup):GetText()
+    if addonTable:SavePreset(name, aceAddon.db.profile.trade_text) then
+        local message = tostring(L["PRESET_SAVED"])
+        print(string.gsub(message, "#NAME#", name))
+        if addonTable.presetDropdown then
+            UIDropDownMenu_SetText(addonTable.presetDropdown, name)
+        end
+    end
+end
+
+--- Asks for a preset name, then stores the current text under it. The selected
+--- preset is offered first, so confirming updates it.
 function addonTable:PromptSavePreset()
     local text = aceAddon.db.profile.trade_text
     if not text or text == "" then
@@ -417,16 +437,19 @@ function addonTable:PromptSavePreset()
         whileDead = true,
         hideOnEscape = true,
         preferredIndex = 3,
+        OnShow = function(popup)
+            local nameBox = GetPopupEditBox(popup)
+            nameBox:SetText(aceAddon.db.profile.current_preset or "")
+            nameBox:HighlightText()
+            nameBox:SetFocus()
+        end,
         OnAccept = function(popup)
-            local editBoxWidget = popup.editBox or _G[popup:GetName() .. "EditBox"]
-            local name = editBoxWidget and editBoxWidget:GetText()
-            if addonTable:SavePreset(name, aceAddon.db.profile.trade_text) then
-                local message = tostring(L["PRESET_SAVED"])
-                print(string.gsub(message, "#NAME#", name))
-                if addonTable.presetDropdown then
-                    UIDropDownMenu_SetText(addonTable.presetDropdown, name)
-                end
-            end
+            SaveFromPopup(popup)
+        end,
+        EditBoxOnEnterPressed = function(nameBox)
+            local popup = nameBox:GetParent()
+            SaveFromPopup(popup)
+            popup:Hide()
         end,
     }
 
