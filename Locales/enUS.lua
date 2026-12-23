@@ -23,8 +23,8 @@ addonTable.locales.enUS = {
     MESSAGE_WILL_BE_DISPLAYED = " and will be displayed in #INTERVAL# seconds",
 
     SET_CHAT_CHANNEL = prefix .. "|cffff2020Set the chat/channel in the addon's settings|r",
-    MANUAL_CHAT_ONLY = prefix .. "|cffffd000This chat does not accept messages on a timer.|r The message goes out on your next key press. While you are away from the game, nothing is sent.",
-    AUTO_STOPPED_BLOCKED = prefix .. "|cffff2020The game blocked the timed message, auto sending is off.|r Use the Advertise button.",
+    MANUAL_CHAT_ONLY = prefix .. "|cffffd000This chat does not accept messages on a timer.|r Use the Send button or the key you assigned.",
+    AUTO_STOPPED_BLOCKED = prefix .. "|cffff2020The game blocked the timed message, auto sending is off.|r Use the Send button.",
     BINDING_ADVERTISE = "Send the message",
 
     TEST_BUTTON = "Test",

@@ -9,6 +9,12 @@ local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetad
 --- The global is a deprecated wrapper and gets blocked outside a hardware event
 local SendChatMessage = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
 
+--- ChatEdit_* are optional aliases on the modern client
+local GetActiveChatWindow = ChatFrameUtil and ChatFrameUtil.GetActiveWindow or ChatEdit_GetActiveWindow
+
+--- WoW Forever has no BATTLEGROUND chat type
+local BATTLEGROUND_CHAT = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC and "BATTLEGROUND" or "INSTANCE_CHAT"
+
 --- Title from the .toc, used everywhere the player sees the addon
 local ADDON_TITLE = GetAddOnMetadata(addonName, "Title") or addonName
 addonTable.ADDON_TITLE = ADDON_TITLE
@@ -30,7 +36,7 @@ local CHAT_TYPES = {
     [3] = "YELL",
     [4] = "PARTY",
     [5] = "RAID",
-    [6] = "BATTLEGROUND",
+    [6] = BATTLEGROUND_CHAT,
     [7] = "GUILD",
     [8] = "OFFICER",
 }
@@ -40,7 +46,7 @@ local CHAT_TYPES = {
 local TIMER_ALLOWED = {
     PARTY = true,
     RAID = true,
-    BATTLEGROUND = true,
+    [BATTLEGROUND_CHAT] = true,
     GUILD = true,
     OFFICER = true,
 }
@@ -113,8 +119,13 @@ local function CaptureLink(link)
         return false
     end
 
+    --- Plain names and spell titles are not links
+    if not link:find("|H", 1, true) then
+        return false
+    end
+
     --- The player is typing in chat, leave the link to chat
-    if ChatEdit_GetActiveWindow() and not isEditBoxOnFocus then
+    if GetActiveChatWindow() and not isEditBoxOnFocus then
         return false
     end
 
@@ -137,18 +148,24 @@ function aceAddon:OnEnable()
         end
     end)
 
-    --- Used directly when a chat edit box is already active
-    self:RawHook("ChatEdit_InsertLink", function(link)
-        if CaptureLink(link) then
-            return true
-        end
-        return self.hooks.ChatEdit_InsertLink(link)
-    end, true)
+    --- Used directly by the spellbook and profession links. A secure hook keeps
+    --- the chat edit box free of taint.
+    if ChatFrameUtil then
+        self:SecureHook(ChatFrameUtil, "InsertLink", function(link)
+            CaptureLink(link)
+        end)
+    else
+        self:RawHook("ChatEdit_InsertLink", function(link)
+            if CaptureLink(link) then
+                return true
+            end
+            return self.hooks.ChatEdit_InsertLink(link)
+        end, true)
+    end
 end
 
 function aceAddon:OnDisable()
-    self:Unhook("HandleModifiedItemClick")
-    self:Unhook("ChatEdit_InsertLink")
+    self:UnhookAll()
 end
 
 function aceAddon:SlashCommand()
