@@ -25,6 +25,8 @@ addonTable.locales.enUS = {
     SET_CHAT_CHANNEL = prefix .. "|cffff2020Set the chat/channel in the addon's settings|r",
     MANUAL_CHAT_ONLY = prefix .. "|cffffd000This chat does not accept messages on a timer.|r Use the Send button or the key you assigned.",
     AUTO_STOPPED_BLOCKED = prefix .. "|cffff2020The game blocked the timed message, auto sending is off.|r Use the Send button.",
+    MESSAGE_TOO_LONG = prefix .. "|cffff2020The message was not sent: it is too long, #SIZE# bytes of 255.|r A Cyrillic letter takes 2 bytes. Remove some text or a link.",
+    LINK_TOO_LONG = prefix .. "|cffff2020The link does not fit into the message.|r The chat takes 255 bytes, a Cyrillic letter takes 2.",
     BINDING_ADVERTISE = "Send the message",
 
     TEST_BUTTON = "Test",

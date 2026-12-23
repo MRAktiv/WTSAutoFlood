@@ -110,6 +110,17 @@ function aceAddon:OnInitialize()
     addonTable:SetupUpdateFrame()
 end
 
+--- The game chat box takes 255 bytes of visible text, link markup is not counted
+local MAX_VISIBLE_BYTES = 255
+
+--- @param text string
+--- @return number bytes
+local function VisibleBytes(text)
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]+:", ""):gsub("|r", "")
+    text = text:gsub("|H.-|h", ""):gsub("|h", "")
+    return #text
+end
+
 --- Guards against a double insert when both shift-click routes fire
 local lastLink, lastLinkAt = nil, 0
 
@@ -134,6 +145,11 @@ local function CaptureLink(link)
         return true
     end
     lastLink, lastLinkAt = link, now
+
+    if VisibleBytes(editBox:GetText() .. link) > MAX_VISIBLE_BYTES then
+        print(L["LINK_TOO_LONG"])
+        return true
+    end
 
     editBox:Insert(link)
     editBox:SetFocus()
@@ -429,7 +445,10 @@ function addonTable:SendMessage()
 
     if chatType and (chatType ~= "CHANNEL" or target) then
         local message = aceAddon.db.profile.trade_text
-        if message ~= "" then
+        local size = VisibleBytes(message)
+        if size > MAX_VISIBLE_BYTES then
+            print((string.gsub(L["MESSAGE_TOO_LONG"], "#SIZE#", size)))
+        elseif message ~= "" then
             SendChatMessage(message, chatType, nil, target)
         end
     else
